@@ -1,0 +1,11 @@
+﻿.venv/
+__pycache__/
+.ipynb_checkpoints/
+local_data/
+data/
+results/models/
+*.parquet
+*.npy
+*.zip
+*.pt
+*.pkl
