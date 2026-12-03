@@ -1,6 +1,6 @@
 # VR Sickness Inspector: Detecting Cybersickness-Risk Segments in VR Gameplay with Machine Learning and Deep Learning
 
-**Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 14**
+**Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
 
 ## Members
 
@@ -188,5 +188,5 @@ We opened all 9 sessions of the game *Army_Men*. Each `data_file.csv` has 33 col
 
 ## Progress Log
 
-- **2026-11-04**: Group registered (G14), blog created, research idea proposed.
+- **2026-11-04**: Group registered (G10), blog created, research idea proposed.
 - **2026-11-26**: Changed the topic to VR Sickness Inspector using the public VR.net dataset instead of collecting our own ratings. Verified the dataset files and drafted all sections.
