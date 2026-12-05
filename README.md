@@ -1,6 +1,25 @@
+$readme = @'
 # VR Sickness Inspector: Detecting Cybersickness-Risk Segments in VR Gameplay with Machine Learning and Deep Learning
 
 **Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
+
+> **Demo & Blog Walkthrough Video (<10 min):** *[Add YouTube link here after recording]*
+
+## Table of Contents
+
+- [Members](#members)
+- [Abstract](#abstract)
+- [I. Introduction](#i-introduction)
+- [II. Datasets](#ii-datasets)
+- [III. Methodology](#iii-methodology)
+- [IV. Evaluation & Analysis](#iv-evaluation--analysis)
+- [V. Related Work](#v-related-work)
+- [VI. Conclusion](#vi-conclusion)
+- [References](#references)
+- [Repository Structure & Reproducibility](#repository-structure--reproducibility)
+- [Progress Log](#progress-log)
+
+---
 
 ## Members
 
@@ -9,184 +28,83 @@
 | Hyeonmin Choi | Department of Information Systems, Hanyang University | daniel794@hanyang.ac.kr | Data pipeline, feature extraction, ML models, SHAP analysis |
 | Togtokhbayar Bilegt | Department of Data Science, Hanyang University | bilegt20051105@gmail.com | Deep learning models, evaluation, visualization, demo video |
 
+---
+
 ## Abstract
 
-Many people feel dizzy or nauseous in virtual reality (VR), and this cybersickness is one of the main barriers to wider VR use. Game studios check comfort by inviting people to play and asking how they feel, which is slow and expensive, and store comfort ratings are often set by hand. We build **VR Sickness Inspector**, an AI tool that takes a VR gameplay recording and reports (1) a sickness-risk score for every one-minute segment, (2) the likely cause of each risky segment, and (3) an overall comfort rating for the game. We use only the public VR.net dataset, which contains real gameplay sessions from 82 VR games with sickness ratings reported by players about once a minute. We compare machine learning models on hand-crafted motion features with deep learning models on raw sensor sequences and screen frames, and we test whether the tool still works on games it has never seen.
+Cybersickness—dizziness, nausea, and disorientation during virtual reality (VR) play—remains a major barrier to mainstream VR adoption. Studios typically evaluate comfort through slow, expensive user studies, and storefront comfort labels are assigned manually rather than measured from gameplay. We build **VR Sickness Inspector**, a multimodal AI diagnostic tool that takes a VR gameplay log and outputs (1) a per-minute cybersickness-risk score, (2) a TreeSHAP root-cause diagnosis paired with an actionable developer fix for each flagged minute, and (3) a session comfort rating (*Comfortable*, *Moderate*, or *Intense*). Using only the public **VR.net** dataset with zero external pretraining, we evaluate 10 model configurations across **1,115 one-minute segments** from **91 sessions, 73 participants, and 10 commercial VR games** under strict 5-fold participant-grouped cross-validation and pool-safe leave-one-game-out hold-out. Our **Causal Session GRU** achieves the highest overall risk ranking (**0.562 PR-AUC** on 5-fold CV; **0.602 PR-AUC / 0.673 ROC-AUC** on 10 unseen games), our **Small Screen CNN** achieves the highest detection F1 (**0.560 CV / 0.537 unseen games**), and **1D-CNN** achieves the lowest rating error (**0.689 CV / 0.711 unseen games MAE**). Ablation and SHAP analyses reveal that **cumulative rotational visual–vestibular mismatch** (`cum_mm_rot_mean`) and **cumulative thumbstick locomotion dose** (`cum_stick_dose`) are the strongest sickness drivers, while raw physical head velocity acts as a confounder in active standing games such as *Horizon Boxing*.
+
+---
 
 ## I. Introduction
 
-**Motivation.** Cybersickness causes dizziness, nausea and eye strain, and many players stop a VR session early because of it. Before release, studios usually find sick-making scenes through user testing: they recruit players, record sessions and collect questionnaires. This takes time and money, so small teams often skip it. VR stores also show a comfort label (for example, *Comfortable*, *Moderate*, *Intense*), but it is usually decided by people rather than measured.
+**Motivation.** Cybersickness causes dizziness, nausea, and eye strain, often forcing players to quit VR sessions early. Before launch, studios rely on manual user testing—recruiting players, running sessions, and collecting questionnaires—which is slow and costly for smaller teams. Storefront comfort labels (*Comfortable*, *Moderate*, *Intense*) are likewise set by hand rather than measured quantitatively from gameplay telemetry.
 
-**Why sickness happens.** The sensory conflict theory explains cybersickness as a mismatch between what the eyes see and what the body feels. In VR, the virtual camera may move quickly through the world while the player's real head and body stay still. The larger and longer this mismatch, the more likely the player is to feel sick.
+**Why sickness happens.** Sensory conflict theory (Reason & Brand, 1975) explains cybersickness as a mismatch between visual motion and vestibular (inner-ear) feedback. In VR, artificial locomotion moves the virtual camera through the world while the player's physical head stays relatively stationary. Because discomfort accumulates across minutes of exposure, sustained mismatch is far more sickening than brief physical head movement.
 
-**Goal.** We build an inspection tool for VR developers. Given a gameplay log (head tracking, virtual camera, controller input and screen frames), the tool:
+**Goal.** We build **VR Sickness Inspector**, an offline developer inspection tool. Given a gameplay session (head tracking, virtual camera matrices, controller inputs, and screen captures), the tool:
 
-1. predicts a **sickness-risk score** for each one-minute segment,
-2. explains the **main cause** of each risky segment (for example, fast camera rotation or joystick locomotion) and suggests a common fix,
-3. summarizes the session into a **comfort rating** (Comfortable / Moderate / Intense).
+1. predicts a **cybersickness-risk probability** for every one-minute segment,
+2. identifies the **primary physical driver** of each flagged minute via TreeSHAP and maps it to a concrete VR comfort fix (e.g., snap turning, dynamic FOV vignette, teleportation), and
+3. aggregates segment risk into an interpretable **comfort tier** (*Comfortable* / *Moderate* / *Intense*).
 
 **Research questions.**
 
-- **RQ1.** Do machine learning models on hand-crafted features or deep learning models on raw data predict sickness more accurately?
-- **RQ2.** Does a *visual–vestibular mismatch* feature (virtual camera motion minus real head motion) improve prediction?
-- **RQ3.** Can the tool find risky segments in games that were not used for training?
+- **RQ1.** Do tabular machine learning models on hand-crafted causal features or deep learning models on raw sensor sequences and screen frames predict cybersickness more accurately?
+- **RQ2.** Does explicit *visual–vestibular mismatch* (virtual camera motion minus real head motion) improve prediction over raw kinematics?
+- **RQ3.** Can the models generalize to detect risky segments in VR games never seen during training?
 
-**Constraint.** We use only the VR.net dataset. We do not use any external dataset or model pretrained on external data (for example, ImageNet weights).
+**Constraint.** All models are trained strictly from scratch on the public VR.net dataset. No external datasets or pretrained weights (e.g., ImageNet backbones) are used.
+
+---
 
 ## II. Datasets
 
-### VR.net
+### VR.net Overview
 
-VR.net (Wen et al., 2023) is a public dataset of real VR gameplay released under the CC BY-NC-SA license and distributed by its authors through Google Drive. It contains:
+VR.net (Wen et al., 2024) is a real-world VR gameplay dataset distributed under CC BY-NC-SA containing **82** commercial VR games, **412** participants, and **798** sessions (~14 minutes each, logged at ~7 Hz) with a self-reported motion sickness score (`MS_rating`, 1–4) recorded roughly once per minute.
 
-- **82** commercial VR games, 7–11 sessions per game
-- **412** participants, **798** sessions; each participant played two sessions
-- about **14 minutes** per session, logged at about **7 rows per second**
-- a self-reported motion sickness rating, `MS_rating`, recorded about **once per minute** (about 13 ratings per session); 794 of 798 sessions have ratings
-
-Each session folder (`<participant>_<session>_<game>`) holds a `data_file.csv` and a `video/` folder of screen captures. `main_log.csv` lists which data types each session has.
-
-| Type | Columns | Use in this project |
+| Modality | Columns / Source | Role in Pipeline |
 |---|---|---|
-| Label | `MS_rating` | Sickness rating |
-| Head pose | `head_dir`, `head_pos`, `head_vel`, `head_angvel` | Real body motion |
-| Virtual camera | `v_matrix`, `p_matrix` | Virtual camera motion |
-| Controller | `Thumbstick`, `Buttons`, `IndexTrigger`, `HandTrigger` | Artificial locomotion, input activity |
-| Eye gaze | `left_eye`, `right_eye`, `confidence` | Gaze stability (optional) |
-| Screen | `video/*.jpg` (480 × 528) | Frame differences, optical flow |
+| Label | `MS_rating` (1–4) | Binary `at_risk = 1` if `MS_rating >= 2`; raw rating for regression |
+| Head pose | `head_vel`, `head_angvel` | Real physical head motion |
+| Virtual camera | `v_matrix` (4×4 view matrix) | Virtual camera translation and rotation speed |
+| Controller | `Thumbstick`, `Buttons` | Artificial locomotion intensity and action rate |
+| Screen | `video/*.jpg` (480×528) | 64×64 grayscale frame differences & OpenCV Farneback optical flow |
 
-### Subset used
+### Curated 10-Game Multimodal Subset
 
-Virtual camera matrices exist in only **318** sessions, so we download 10–15 games (about 15–20 GB) chosen mainly from sessions that have camera, pose, controller, video and rating data.
+Because virtual camera matrices (`v_matrix`) are present in only 318 of 798 VR.net sessions, we curated **10 diverse games** with complete pose, camera, controller, video, and rating logs. Out of 92 raw sessions, **91 valid sessions** passed validation (`131_2_Kawaii_Daycare` was excluded for missing `v_matrix`), yielding **1,115 one-minute segments** across **73 participants**.
 
-### First look at the data
+- **Class balance:** **462 at-risk segments (41.4%)** vs. **653 not at risk (58.6%)**.
+- **Screen coverage:** **100.0% valid frame-difference pairs** (`16` evenly spaced `64×64` grayscale pairs per segment) across all 91 sessions and 1,115 segments.
 
-We opened all 9 sessions of the game *Army_Men*. Each `data_file.csv` has 33 columns and 5,000–6,200 rows. Ratings ranged from 1 to 4. Of 117 ratings, 83 were 1, 24 were 2, 6 were 3 and 4 were 4, so the labels are **highly imbalanced**. In some sessions the rating rose over time (for example, 1 → 3 → 4 in session `24_1`), which shows that sickness builds up during play.
+| Game | Valid Sessions | Segments | Mean `MS_rating` | At-Risk Share (`>= 2`) | Empirical Tier |
+|---|---:|---:|---:|---:|---|
+| `Horizon_Boxing` | 10 | 122 | 1.221 | 16.4% | Comfortable |
+| `Army_Men` | 9 | 116 | 1.414 | 29.3% | Comfortable |
+| `Kawaii_Daycare` | 9 | 108 | 1.537 | 33.3% | Moderate |
+| `Mars_Miners` | 7 | 85 | 1.471 | 35.3% | Moderate |
+| `Pirate_Life` | 11 | 140 | 1.736 | 37.1% | Moderate |
+| `Barnyard` | 10 | 122 | 1.713 | 41.0% | Moderate |
+| `Zombie` | 10 | 118 | 1.678 | 43.2% | Moderate |
+| `Creature_Feature` | 8 | 101 | 1.762 | 56.4% | Intense |
+| `Wild_Quest` | 7 | 85 | 2.247 | 64.7% | Intense |
+| `City_Parkour` | 10 | 118 | 2.093 | 65.3% | Intense |
+| **Total** | **91** | **1,115** | **1.663** | **41.4%** | — |
 
-### Preprocessing
+![VR.net 10-Game Cybersickness Risk and Comfort Tiers](figures/fig_game_comfort.png)
 
-- **Segmentation.** Each rating closes a segment that covers the previous minute; one segment is one sample.
-- **Labels.** Binary label *at risk* = 1 if `MS_rating` ≥ 2, otherwise 0. The raw rating is also used as a regression target.
-- **Cleaning.** Parse vector strings such as `(x, y, z)` into numbers, drop or interpolate missing values, and normalize each sensor.
-- **Exploratory analysis.** Rating distribution, mean rating per game, rating versus elapsed time, and correlation between features and ratings.
+### Preprocessing & Data Hygiene
+
+1. **Segmentation:** Each `MS_rating` closes the preceding ~60-second window (minimum 150 rows).
+2. **Camera kinematics:** Virtual camera position and orientation are extracted from transposed OpenGL `v_matrix` logs (`R^T` and `-R^T t`), with a teleportation filter rejecting single-frame jumps above physical thresholds.
+3. **Missingness handling:** `IndexTrigger` and `HandTrigger` were logged as string tuples and parsed to 100% NaN, so both were dropped cleanly. Remaining startup camera NaNs (1.5% of segments) are imputed with training-fold medians inside each CV split to prevent leakage.
+
+---
 
 ## III. Methodology
 
-### 1. Feature extraction (per one-minute segment)
+### 1. Strictly Causal Feature Engineering (Tabular Track)
 
-| Group | Features |
-|---|---|
-| Head | Mean, max and standard deviation of linear and angular head velocity |
-| Camera | Translation and rotation speed of the virtual camera, computed from consecutive `v_matrix` values |
-| Mismatch | Camera motion minus head motion (translation and rotation) |
-| Controller | Share of time with thumbstick locomotion, button press rate |
-| Screen | Mean frame difference and mean optical-flow magnitude (OpenCV) |
-| Context | Elapsed time, session number (first or second), previous rating |
-
-### 2. Models
-
-- **Baselines.** Always predict *not at risk*; a rule that uses elapsed time only.
-- **Machine learning.** Logistic regression, random forest and XGBoost on the feature table.
-- **Deep learning 1: sensor model.** A 1D-CNN and a GRU that read the raw one-minute sequence of head, camera and controller signals, trained from scratch.
-- **Deep learning 2: screen model.** A small CNN (3–4 convolutional layers) trained from scratch on 64 × 64 grayscale frame-difference images. Optional: self-supervised pretraining on VR.net's own unlabeled frames by predicting head angular velocity between two frames (the answer is already in the log), then fine-tuning for sickness.
-- **Fusion.** Concatenate the outputs of the sensor and screen models and train a final classifier.
-
-### 3. Inspection tool
-
-1. Split a new session into one-minute segments and predict a risk score for each.
-2. Draw a timeline of risk over the session.
-3. Use SHAP values to name the main cause of each risky segment, and map each cause to a common fix (for example, fast rotation → snap turning; joystick locomotion → vignette or teleport).
-4. Average segment risks into a comfort rating for the session or game.
-5. Provide the tool as a Jupyter notebook and a simple Streamlit page.
-
-### 4. Training setup
-
-- Class imbalance: class weights (focal loss for deep models).
-- Overfitting control: small models, dropout and early stopping; overlapping sliding windows add training samples for the deep models.
-- Tools: Python, pandas, scikit-learn, XGBoost, PyTorch, OpenCV, SHAP.
-
-## IV. Evaluation & Analysis
-
-### Splits
-
-- **Participant split.** 5-fold GroupKFold by participant, so no person appears in both training and test sets.
-- **Game split.** Hold out whole games to test the tool on unseen games (RQ3), which matches the real use case of checking a new game.
-
-### Metrics
-
-- Classification: F1, recall and PR-AUC for the *at risk* class (accuracy is misleading with imbalanced labels).
-- Regression: mean absolute error (MAE) of the rating.
-- Comfort rating: agreement between the predicted rating and the rating derived from players' actual mean scores.
-
-### Experiments
-
-| # | Experiment | Answers |
-|---|---|---|
-| 1 | Compare baselines, ML, sensor DL, screen DL and fusion | RQ1 |
-| 2 | Train with and without the mismatch features | RQ2 |
-| 3 | Remove one feature group at a time (head, camera, controller, screen) | Which signals matter |
-| 4 | SHAP importance plots | What drives sickness |
-| 5 | Game-level hold-out | RQ3 |
-| 6 | Case study: actual rating curve vs predicted risk timeline for one session | Tool usefulness |
-| 7 | Vary the risk threshold and plot missed segments vs false alarms | Choosing an operating point |
-
-### Results
-
-*To be added.*
-
-| Model | Input | F1 | Recall | PR-AUC | MAE |
-|---|---|---|---|---|---|
-| Always *not at risk* | – | | | | |
-| Elapsed-time rule | Time | | | | |
-| Logistic regression | Features | | | | |
-| Random forest | Features | | | | |
-| XGBoost | Features | | | | |
-| 1D-CNN / GRU | Sensor sequence | | | | |
-| Small CNN | Frame differences | | | | |
-| Fusion | Sensor + screen | | | | |
-
-## V. Related Work
-
-- **VR.net** (Wen et al., 2023) introduced the dataset we use and showed early sickness-prediction results. We turn the data into a practical inspection tool and study which signals matter most.
-- **Sensory conflict theory** (Reason & Brand, 1975) motivates our visual–vestibular mismatch feature.
-- **Simulator Sickness Questionnaire** (Kennedy et al., 1993) is the standard way to measure cybersickness after exposure; VR.net instead records ratings during play, which allows minute-level prediction.
-- **Machine learning for VR sickness** (Padmanaban et al., 2018) predicted sickness in 360° stereoscopic videos from visual features. We add head tracking, virtual camera and controller signals from interactive games.
-- **Tools.** XGBoost (Chen & Guestrin, 2016), GRU (Cho et al., 2014) and SHAP (Lundberg & Lee, 2017).
-
-## VI. Conclusion
-
-*To be completed after the experiments.* This section will report the best model, the most important sickness factors, and how well the tool works on unseen games.
-
-**Limitations.**
-
-- Ratings come about once per minute, so short spikes of sickness may be missed.
-- Most ratings are low, so the high-risk class is small.
-- Only some sessions include virtual camera data.
-- The tool estimates risk for developers; it is not a medical diagnosis tool.
-
-**Future work.** A game-engine plug-in that checks comfort during development, and personalization that accounts for each player's sensitivity.
-
-## References
-
-1. E. Wen et al., "VR.net: A Real-world Dataset for Virtual Reality Motion Sickness Research," arXiv:2306.03381, 2023.
-2. J. T. Reason and J. J. Brand, *Motion Sickness*. London: Academic Press, 1975.
-3. R. S. Kennedy, N. E. Lane, K. S. Berbaum, and M. G. Lilienthal, "Simulator Sickness Questionnaire: An enhanced method for quantifying simulator sickness," *Int. J. Aviation Psychology*, vol. 3, no. 3, pp. 203–220, 1993.
-4. N. Padmanaban, T. Ruban, V. Sitzmann, A. M. Norcia, and G. Wetzstein, "Towards a machine-learning approach for sickness prediction in 360° stereoscopic videos," *IEEE TVCG*, vol. 24, no. 4, pp. 1594–1603, 2018.
-5. T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," in *Proc. KDD*, 2016.
-6. K. Cho et al., "Learning phrase representations using RNN encoder–decoder for statistical machine translation," in *Proc. EMNLP*, 2014.
-7. S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," in *Proc. NeurIPS*, 2017.
-
-## Schedule
-
-| Dates | Work |
-|---|---|
-| Nov 26–28 | Download data, build segment table, exploratory analysis (Sections I–II) |
-| Nov 29–Dec 1 | Feature extraction, ML models, SHAP (Section III) |
-| Dec 2–4 | Sensor and screen deep learning models, fusion, game-level hold-out |
-| Dec 5–7 | Results, figures, demo and video (Sections IV–VI) |
-| Dec 8 | IEEE two-column formatting and printing for the Dec 9 oral exam |
-
-## Progress Log
-
-- **2026-11-04**: Group registered (G10), blog created, research idea proposed.
-- **2026-11-26**: Changed the topic to VR Sickness Inspector using the public VR.net dataset instead of collecting our own ratings. Verified the dataset files and drafted all sections.
+Early v1 experiments using
