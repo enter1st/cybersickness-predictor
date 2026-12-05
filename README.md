@@ -1,4 +1,3 @@
-$readme = @'
 # VR Sickness Inspector: Detecting Cybersickness-Risk Segments in VR Gameplay with Machine Learning and Deep Learning
 
 **Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
@@ -32,7 +31,7 @@ $readme = @'
 
 ## Abstract
 
-Cybersickness—dizziness, nausea, and disorientation during virtual reality (VR) play—remains a major barrier to mainstream VR adoption. Studios typically evaluate comfort through slow, expensive user studies, and storefront comfort labels are assigned manually rather than measured from gameplay. We build **VR Sickness Inspector**, a multimodal AI diagnostic tool that takes a VR gameplay log and outputs (1) a per-minute cybersickness-risk score, (2) a TreeSHAP root-cause diagnosis paired with an actionable developer fix for each flagged minute, and (3) a session comfort rating (*Comfortable*, *Moderate*, or *Intense*). Using only the public **VR.net** dataset with zero external pretraining, we evaluate 10 model configurations across **1,115 one-minute segments** from **91 sessions, 73 participants, and 10 commercial VR games** under strict 5-fold participant-grouped cross-validation and pool-safe leave-one-game-out hold-out. Our **Causal Session GRU** achieves the highest overall risk ranking (**0.562 PR-AUC** on 5-fold CV; **0.602 PR-AUC / 0.673 ROC-AUC** on 10 unseen games), our **Small Screen CNN** achieves the highest detection F1 (**0.560 CV / 0.537 unseen games**), and **1D-CNN** achieves the lowest rating error (**0.689 CV / 0.711 unseen games MAE**). Ablation and SHAP analyses reveal that **cumulative rotational visual–vestibular mismatch** (`cum_mm_rot_mean`) and **cumulative thumbstick locomotion dose** (`cum_stick_dose`) are the strongest sickness drivers, while raw physical head velocity acts as a confounder in active standing games such as *Horizon Boxing*.
+Cybersickness—dizziness, nausea, and disorientation during virtual reality (VR) play—remains a major barrier to mainstream VR adoption. Studios typically evaluate comfort through slow, expensive user studies, and storefront comfort labels are assigned manually rather than measured from gameplay. We build **VR Sickness Inspector**, a multimodal AI diagnostic tool that takes a VR gameplay log and outputs (1) a per-minute cybersickness-risk score, (2) a TreeSHAP root-cause diagnosis paired with an actionable developer fix for each flagged minute, and (3) a session comfort rating (*Comfortable*, *Moderate*, or *Intense*). Using only the public **VR.net** dataset with zero external pretraining, we evaluate 11 model configurations across **1,115 one-minute segments** from **91 sessions, 73 participants, and 10 commercial VR games** under strict 5-fold participant-grouped cross-validation and pool-safe leave-one-game-out hold-out. Our **Causal Session GRU** achieves the highest overall risk ranking (**0.562 PR-AUC** on 5-fold CV; **0.602 PR-AUC / 0.673 ROC-AUC** on 10 unseen games), our **Small Screen CNN** achieves the highest detection F1 (**0.560 CV / 0.537 unseen games**), and **1D-CNN** achieves the lowest rating error (**0.689 CV / 0.711 unseen games MAE**). Ablation and SHAP analyses reveal that **cumulative rotational visual–vestibular mismatch** (`cum_mm_rot_mean`) and **cumulative thumbstick locomotion dose** (`cum_stick_dose`) are the strongest sickness drivers, while raw physical head velocity acts as a confounder in active standing games such as *Horizon Boxing*.
 
 ---
 
@@ -150,7 +149,7 @@ Implemented in `notebooks/05_inspector_demo.ipynb`, the inspector combines our t
 | Random Forest | 39 Sensor Feats | 0.528 ± 0.096 | 0.573 | 0.514 ± 0.091 | 0.619 | 0.749 |
 | XGBoost (Full) | 39 Sensor Feats | 0.505 ± 0.087 | 0.552 | 0.501 ± 0.083 | 0.602 | 0.757 |
 | XGBoost (-Head) | 32 Sensor Feats | 0.538 ± 0.050 | 0.593 | 0.527 ± 0.053 | 0.624 | 0.748 |
-| **XGBoost (-Head +Screen)** | **41 Sensor + OpenCV** | 0.543 ± 0.037 | — | 0.537 ± 0.053 | 0.629 | 0.743 |
+| **XGBoost (-Head +Screen)** | **41 Sensor + OpenCV** | 0.543 ± 0.037 | 0.592 | 0.537 ± 0.053 | 0.629 | 0.743 |
 | 1D-CNN | Raw Seq (420×8) + Time | 0.487 ± 0.088 | 0.467 | 0.521 ± 0.065 | 0.617 | **0.689** |
 | **Causal Session GRU** | **Raw Seq (420×8) + Time** | 0.522 ± 0.118 | 0.571 | **0.562 ± 0.110** | **0.637** | 0.746 |
 | **Small Screen CNN** | **Frame Diffs (16×64×64)** | **0.560 ± 0.051** | **0.644** | 0.531 ± 0.113 | 0.615 | 0.782 |
@@ -243,18 +242,28 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from both `XGBoost (-
 
 ## Repository Structure & Reproducibility
 
-```text
-cybersickness-predictor/
-├── figures/                         # All 6 evaluation & SHAP plots
-├── notebooks/
-│   └── 05_inspector_demo.ipynb      # Interactive VR Sickness Inspector demo
-├── results/
-│   └── metrics_all.csv              # Complete fold & unseen-game metrics
-└── src/
-    ├── make_splits.py               # 5-fold StratifiedGroupKFold + RQ3 pool audit
-    ├── 03_ml_models_and_cv.py       # Tabular ML v1 baseline & initial SHAP
-    ├── 03b_ml_tuned.py              # Causal cumulative + vection ML & ablations
-    ├── 04_gru_and_holdout.py        # Causal Session GRU + pool-safe RQ3 hold-out
-    ├── 04b_1d_cnn.py                # Sensor 1D-CNN (CV + RQ3)
-    ├── 04c_screen_cnn_and_fusion.py # Small Screen CNN, Fusion & OpenCV ablation
-    └── 05_make_figures_and_demo.py  # Generates paper figures & demo notebook
+    cybersickness-predictor/
+    ├── figures/                           # All 6 evaluation & SHAP plots
+    ├── notebooks/
+    │   └── 05_inspector_demo.ipynb        # Interactive VR Sickness Inspector demo
+    ├── results/
+    │   └── metrics_all.csv                # Complete fold & unseen-game metrics
+    └── src/
+        ├── make_splits.py                 # 5-fold StratifiedGroupKFold + RQ3 pool audit
+        ├── 03_ml_models_and_cv.py         # Tabular ML v1 baseline & initial SHAP
+        ├── 03b_ml_tuned.py                # Causal cumulative + vection ML & ablations
+        ├── 04_gru_and_holdout.py          # Causal Session GRU + pool-safe RQ3 hold-out
+        ├── 04b_1d_cnn.py                  # Sensor 1D-CNN (CV + RQ3)
+        ├── 04c_screen_cnn_and_fusion.py   # Small Screen CNN, Fusion & OpenCV ablation
+        ├── 05_make_figures_and_demo.py    # Generates paper figures & demo notebook
+        └── 05b_refresh_multimodal_figures.py # Updates ablation & RQ3 multimodal plots
+
+---
+
+## Progress Log
+
+- **2026-11-04**: Group registered (G10), blog created, research idea proposed.
+- **2026-11-26**: Pivoted to **VR Sickness Inspector** on VR.net; verified dataset schema and drafted initial sections.
+- **2026-12-03**: Extracted 10-game sensor & 64×64 screen datasets (91 sessions, 1,115 segments); locked leak-free 5-fold participant splits and pool-safe RQ3 game splits.
+- **2026-12-04**: Completed all 11 model configurations (Baselines, LogReg, RF, XGBoost Full/`-Head`/`-Head +Screen`, 1D-CNN, Causal Session GRU, Small Screen CNN, Sensor+Screen Fusion), TreeSHAP analysis, and `05_inspector_demo.ipynb`.
+- **2026-12-05**: Finalized multimodal figures, results tables, and full GitHub blog documentation.
