@@ -61,11 +61,11 @@ Cybersickness—dizziness, nausea, and disorientation during virtual reality (VR
 
 ### VR.net Overview
 
-VR.net (Wen et al., 2024) is a real-world VR gameplay dataset distributed under CC BY-NC-SA containing **82** commercial VR games, **412** participants, and **798** sessions (~14 minutes each, logged at ~7 Hz) with a self-reported motion sickness score (`MS_rating`, 1–4) recorded roughly once per minute.
+VR.net (Wen et al., 2024) is a real-world VR gameplay dataset distributed under CC BY-NC-SA containing **82** commercial VR games, **412** participants, and **798** sessions (~14 minutes each, logged at ~7 Hz) with a self-reported motion sickness score (`MS_rating`, 1–5) recorded roughly once per minute.
 
 | Modality | Columns / Source | Role in Pipeline |
 |---|---|---|
-| Label | `MS_rating` (1–4) | Binary `at_risk = 1` if `MS_rating >= 2`; raw rating for regression |
+| Label | `MS_rating` (1–5) | Binary `at_risk = 1` if `MS_rating >= 2`; raw rating for regression |
 | Head pose | `head_vel`, `head_angvel` | Real physical head motion |
 | Virtual camera | `v_matrix` (4×4 view matrix) | Virtual camera translation and rotation speed |
 | Controller | `Thumbstick`, `Buttons` | Artificial locomotion intensity and action rate |
