@@ -256,7 +256,8 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from both `XGBoost (-
         ├── 04b_1d_cnn.py                  # Sensor 1D-CNN (CV + RQ3)
         ├── 04c_screen_cnn_and_fusion.py   # Small Screen CNN, Fusion & OpenCV ablation
         ├── 05_make_figures_and_demo.py    # Generates paper figures & demo notebook
-        └── 05b_refresh_multimodal_figures.py # Updates ablation & RQ3 multimodal plots
+        ├── 05b_refresh_multimodal_figures.py # Updates ablation & RQ3 multimodal plots
+        └── 05c_polish_figures_and_diag.py    # Polishes figures & runs SHAP diagnostics
 
 ---
 
