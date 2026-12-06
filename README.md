@@ -250,6 +250,8 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)
         ├── 05c_polish_figures_and_diag.py # Per-game SHAP diagnostics & figure polish
         └── 05d_simplify_4models.py        # Final 4-model figures & Inspector demo
 
+> **Data Note:** Raw VR.net gameplay logs and video frames are not uploaded due to GitHub file-size limits; place the public VR.net dataset locally under `local_data/` (excluded via `.gitignore`) to re-run feature extraction.
+
 ---
 
 ## Progress Log
