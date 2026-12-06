@@ -140,16 +140,18 @@ Implemented in `notebooks/05_inspector_demo.ipynb`, the inspector uses out-of-fo
 
 ### Exp 1: Main Model Comparison (5-Fold Participant-Grouped CV)
 
-| Model | Input | F1 | Recall | PR-AUC | ROC-AUC | MAE |
-|---|---|---:|---:|---:|---:|---:|
-| Always not at risk | None | 0.000 ± 0.000 | 0.000 | 0.414 ± 0.010 | 0.500 | 0.795 |
-| Elapsed-time rule | Time only | 0.531 ± 0.029 | 0.564 | 0.501 ± 0.020 | **0.631** | 0.746 |
-| Logistic Regression | 39 Sensor Feats | 0.536 ± 0.041 | **0.601** | 0.509 ± 0.033 | 0.610 | 0.745 |
-| Random Forest | 39 Sensor Feats | 0.528 ± 0.096 | 0.573 | 0.514 ± 0.091 | 0.619 | 0.749 |
-| XGBoost (Full) | 39 Sensor Feats | 0.505 ± 0.087 | 0.552 | 0.501 ± 0.083 | 0.602 | 0.757 |
-| XGBoost (-Head) | 32 Sensor Feats | 0.538 ± 0.050 | 0.593 | 0.527 ± 0.053 | 0.624 | 0.748 |
-| **XGBoost (-Head +Screen)** | **41 Sensor + OpenCV** | **0.543 ± 0.037** | 0.592 | **0.537 ± 0.053** | 0.629 | 0.743 |
-| **1D-CNN** | **Raw Seq (420×8) + Time** | 0.487 ± 0.088 | 0.467 | 0.521 ± 0.065 | 0.617 | **0.689** |
+| Model | Input | Acc | F1 | Recall | PR-AUC | ROC-AUC | MAE |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Always not at risk | None | 58.6% | 0.000 ± 0.000 | 0.000 | 0.414 ± 0.010 | 0.500 | 0.795 |
+| Elapsed-time rule | Time only | 58.9% | 0.531 ± 0.029 | 0.564 | 0.501 ± 0.020 | **0.631** | 0.746 |
+| Logistic Regression | 39 Sensor Feats | 57.2% | 0.536 ± 0.041 | **0.601** | 0.509 ± 0.033 | 0.610 | 0.745 |
+| Random Forest | 39 Sensor Feats | 58.2% | 0.528 ± 0.096 | 0.573 | 0.514 ± 0.091 | 0.619 | 0.749 |
+| XGBoost (Full) | 39 Sensor Feats | 56.1% | 0.505 ± 0.087 | 0.552 | 0.501 ± 0.083 | 0.602 | 0.757 |
+| XGBoost (-Head) | 32 Sensor Feats | 58.0% | 0.538 ± 0.050 | 0.593 | 0.527 ± 0.053 | 0.624 | 0.748 |
+| **XGBoost (-Head +Screen)** | **41 Sensor + OpenCV** | 58.7% | **0.543 ± 0.037** | 0.592 | **0.537 ± 0.053** | 0.629 | 0.743 |
+| **1D-CNN** | **Raw Seq (420×8) + Time** | **60.2%** | 0.487 ± 0.088 | 0.467 | 0.521 ± 0.065 | 0.617 | **0.689** |
+
+*Note:* Because 58.6% of segments are not at risk, raw accuracy at the default 0.50 threshold favors conservative predictions (`1D-CNN` leads at 60.2% Acc with 0.467 Recall), whereas class-balanced tabular models trade a point of accuracy to catch ~59–60% of risky minutes (`XGBoost -Head +Screen` leads at 0.543 F1 and 0.537 PR-AUC).
 
 ### Exp 2 & 3: Mismatch & Feature-Group Ablations
 
