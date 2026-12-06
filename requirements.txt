@@ -1,0 +1,10 @@
+﻿numpy
+pandas
+pyarrow
+scikit-learn
+xgboost
+torch
+opencv-python
+shap
+matplotlib
+jupyter
