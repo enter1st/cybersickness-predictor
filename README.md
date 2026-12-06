@@ -2,7 +2,7 @@
 
 **Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
 
-> **Demo & Blog Walkthrough Video (<10 min):** *[Add YouTube link here after recording]*
+> **Demo & Blog Walkthrough Video (<10 min):** [Watch on YouTube](YOUR_YOUTUBE_URL)
 
 ## Table of Contents
 
@@ -251,7 +251,7 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)
         ├── 05_make_figures_and_demo.py    # Initial paper figures & demo notebook
         ├── 05c_polish_figures_and_diag.py # Per-game SHAP diagnostics & figure polish
         ├── 05d_simplify_4models.py        # Final 4-model figures & Inspector demo
-    └── 05e_compute_cv_accuracy.py     # Reproduces 5-fold CV accuracy table
+        └── 05e_compute_cv_accuracy.py     # Reproduces 5-fold CV accuracy table
 
 > **Data Note:** Raw VR.net gameplay logs and video frames are not uploaded due to GitHub file-size limits; place the public VR.net dataset locally under `local_data/` (excluded via `.gitignore`) to re-run feature extraction.
 
