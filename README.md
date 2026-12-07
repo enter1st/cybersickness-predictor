@@ -2,7 +2,7 @@
 
 **Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
 
-> **Demo & Blog Walkthrough Video (<10 min):** [Watch on YouTube](YOUR_YOUTUBE_URL)
+> **Demo & Blog Walkthrough Video (<10 min):** *[Add YouTube link here after recording]*
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@
 
 ## Abstract
 
-Cybersickness—dizziness, nausea, and disorientation during virtual reality (VR) play—remains a major barrier to mainstream VR adoption. Studios typically evaluate comfort through slow, expensive user studies, and storefront comfort labels are assigned manually rather than measured from gameplay. We build **VR Sickness Inspector**, an AI diagnostic tool that takes a VR gameplay log and outputs (1) a per-minute cybersickness-risk score, (2) a TreeSHAP root-cause diagnosis paired with an actionable developer fix for each flagged minute, and (3) a session comfort rating (*Comfortable*, *Moderate*, or *Intense*). Using only the public **VR.net** dataset with zero external pretraining, we compare three tabular machine learning models (**Logistic Regression**, **Random Forest**, and **XGBoost** with feature-group and OpenCV screen ablations) against a raw-sequence deep learning model (**1D-CNN**) and two baselines across **1,115 one-minute segments** from **91 sessions, 73 participants, and 10 commercial VR games** under strict 5-fold participant-grouped cross-validation and pool-safe leave-one-game-out hold-out. **XGBoost (-Head +Screen)** achieves the highest F1 (**0.543 ± 0.037**) and PR-AUC (**0.537**, with **0.629 ROC-AUC**) on 5-fold CV, while **XGBoost (-Head)** generalizes best for unseen-game risk detection (**0.525 F1**, **0.609 Recall**, **0.538 PR-AUC**). Meanwhile, our **1D-CNN** trained directly on raw sensor sequences achieves the lowest rating prediction error in both settings (**0.689 CV / 0.711 unseen-game MAE**). Ablation and TreeSHAP analyses reveal that **sustained thumbstick locomotion (`cum_stick_dose`) and translational vection (`cam_head_ratio`, `cum_mm_trans_dose`)** push cybersickness risk sharply upward, whereas high unsigned rotational mismatch (`cum_mm_rot_mean`) inversely separates active/snap-turn games from smooth-locomotion titles and raw physical head velocity acts as a confounder in standing games such as *Horizon Boxing*.
+Cybersickness—dizziness, nausea, and disorientation during virtual reality (VR) play—remains a major barrier to mainstream VR adoption. Studios typically evaluate comfort through slow, expensive user studies, and storefront comfort labels are assigned manually rather than measured from gameplay. We build **VR Sickness Inspector**, an AI diagnostic tool that takes a VR gameplay log and outputs (1) a per-minute cybersickness-risk score, (2) a TreeSHAP root-cause diagnosis paired with an actionable developer fix for each flagged minute, and (3) a session comfort rating (*Comfortable*, *Moderate*, or *Intense*). Using only the public **VR.net** dataset with zero external pretraining, we compare three tabular machine learning models (**Logistic Regression**, **Random Forest**, and **XGBoost** with feature-group and OpenCV screen ablations) against a raw-sequence deep learning model (**1D-CNN**) and two baselines across **1,115 one-minute segments** from **91 sessions, 73 participants, and 10 commercial VR games** under strict 5-fold participant-grouped cross-validation and pool-safe leave-one-game-out hold-out. Among the four models compared, **XGBoost (-Head +Screen)** achieves the highest F1 (**0.543 ± 0.037**) and PR-AUC (**0.537**, with **0.629 ROC-AUC**) on 5-fold CV, while **XGBoost (-Head)** leads the three models evaluated on unseen-game risk detection (**0.525 F1**, **0.609 Recall**, **0.538 PR-AUC**), though margins fall within cross-fold spread. Meanwhile, our **1D-CNN** trained directly on raw sensor sequences achieves the highest raw accuracy (**60.2%**) and lowest rating prediction error in both settings (**0.689 CV / 0.711 unseen-game MAE**). Ablation and TreeSHAP analyses reveal that **sustained thumbstick locomotion (`cum_stick_dose`) and translational vection (`cam_head_ratio`, `cum_mm_trans_dose`)** push cybersickness risk sharply upward, whereas high unsigned rotational mismatch (`cum_mm_rot_mean`) shows an inverse association—hypothesized to act as a game-style proxy—and raw physical head velocity acts as a confounder in physically active titles such as *Horizon Boxing*.
 
 ---
 
@@ -61,7 +61,7 @@ Cybersickness—dizziness, nausea, and disorientation during virtual reality (VR
 
 ### VR.net Overview
 
-VR.net (Wen et al., 2024) is a real-world VR gameplay dataset distributed under CC BY-NC-SA containing **82** commercial VR games, **412** participants, and **798** sessions (~14 minutes each, logged at ~7 Hz) with a self-reported motion sickness score (`MS_rating`, 1–5) recorded roughly once per minute.
+VR.net (Wen et al., 2024) is a real-world VR gameplay dataset distributed under CC BY-NC-SA. While the published abstract describes 100 games and 500 participants overall, the **publicly released subset** contains **82** commercial VR games and **798** sessions (~14 minutes each, logged at ~7 Hz, spanning 412 participant IDs in the released logs) with a self-reported motion sickness score (`MS_rating`, verified **1–5** in our 91-session subset) recorded roughly once per minute.
 
 | Modality | Columns / Source | Role in Pipeline |
 |---|---|---|
@@ -90,7 +90,9 @@ Because virtual camera matrices (`v_matrix`) are present in only 318 of 798 VR.n
 | `Creature_Feature` | 8 | 101 | 1.762 | 56.4% | Intense |
 | `Wild_Quest` | 7 | 85 | 2.247 | 64.7% | Intense |
 | `City_Parkour` | 10 | 118 | 2.093 | 65.3% | Intense |
-| **Total** | **91** | **1,115** | **1.663** | **41.4%** | — |
+| **Total** | **91** | **1,115** | **1.677** | **41.4%** | — |
+
+*Empirical Tier Rule (Section II):* Games are grouped by observed at-risk segment share (`Comfortable < 30%`, `Moderate 30–50%`, `Intense > 50%`). This empirical dataset share is distinct from the Inspector's predicted-probability thresholds in Section III.3.
 
 ![VR.net 10-Game Cybersickness Risk and Comfort Tiers](figures/fig_game_comfort.png)
 
@@ -125,9 +127,11 @@ Early v1 experiments using isolated single-minute features lost to a simple `Ela
 - **XGBoost:** Heavily regularized gradient-boosted trees (120 trees, `max_depth=2`, `min_child_weight=12`, L1/L2 penalties) evaluated on all 39 sensor features (`Full`), 32 features dropping raw physical head speed (`-Head`), and 41 multimodal features adding OpenCV screen motion (`-Head +Screen`).
 - **1D-CNN (Deep Learning):** 3-layer temporal convolutional network (`Conv1d + BatchNorm + ReLU + MaxPool`) with mean+max temporal pooling over raw `(420 × 8)` one-minute sensor sequences concatenated with normalized `elapsed_min`, trained from scratch with multi-task loss (`BCEWithLogitsLoss` with positive class weight + `0.5 × SmoothL1Loss`) and 3-seed ensembling.
 
+*Scope note:* Three additional exploratory deep models (a causal session GRU, a 2D frame-difference CNN, and a sensor+screen fusion network) were also trained during development (`src/04_gru_and_holdout.py`, `src/04c_screen_cnn_and_fusion.py`), but excluded from the final report to keep a focused, interpretable four-model comparison; their full fold and unseen-game metrics are archived in `results/extra_models.csv`.
+
 ### 3. VR Sickness Inspector Tool
 
-Implemented in `notebooks/05_inspector_demo.ipynb`, the inspector uses out-of-fold risk probabilities from our regularized **XGBoost (-Head)** model to plot a minute-by-minute risk timeline against actual `MS_rating`, flags segments above a configurable threshold, extracts the top positive **TreeSHAP** contributor per flagged minute, maps that feature to a concrete developer fix, and assigns the session comfort tier (*Comfortable* `< 0.35`, *Moderate* `0.35–0.55`, *Intense* `>= 0.55`).
+Implemented in `notebooks/05_inspector_demo.ipynb`, the inspector uses out-of-fold risk probabilities from our regularized **XGBoost (-Head)** model to plot a minute-by-minute risk timeline against actual `MS_rating`, flags segments above a configurable threshold, extracts the top positive **TreeSHAP** contributor per flagged minute, maps that feature to a concrete developer fix, and assigns the session comfort tier from mean predicted probability (*Comfortable* `< 0.35`, *Moderate* `0.35–0.55`, *Intense* `>= 0.55`). Because class-balanced `scale_pos_weight` centers predicted probabilities closer to 0.50, these probability cutoffs differ from the empirical dataset share rule (`< 30% / 30–50% / > 50%`) in Section II.
 
 ---
 
@@ -169,7 +173,7 @@ Implemented in `notebooks/05_inspector_demo.ipynb`, the inspector uses out-of-fo
 
 ### Exp 4: What Drives Cybersickness? (Out-of-Fold TreeSHAP)
 
-Out-of-fold TreeSHAP on `XGBoost (-Head)` reveals two complementary mechanisms that surpass raw elapsed time (`elapsed_min`, mean |SHAP| 0.0729). First, **cumulative thumbstick locomotion dose (`cum_stick_dose`, 0.1317)**, **virtual-to-real motion ratio (`cam_head_ratio`)**, and **cumulative translational mismatch (`cum_mm_trans_dose`)** monotonically push predicted risk upward—reflecting sustained translational vection (e.g., `City_Parkour` averages `cam_head_ratio = 70.9` with 65.3% risk vs. `15.9` in `Horizon_Boxing`). Second, **unsigned cumulative rotational mismatch (`cum_mm_rot_mean`, 0.1380)** is the #1 discriminator overall with an *inverse* effect: active standing and snap-turn games (`Horizon_Boxing` 0.251, `Kawaii_Daycare` 0.247) exhibit larger unsigned rotational spikes than intense smooth-locomotion games (`Creature_Feature` 0.170, `City_Parkour` 0.184). Likewise, raw physical head velocity confounds physical exercise with artificial motion, explaining why dropping raw `Head` while retaining `Mismatch` jumped XGBoost PR-AUC from `0.501` to `0.527` and reduced cross-fold standard deviation by ~36–43%.
+Out-of-fold TreeSHAP on `XGBoost (-Head)` reveals two complementary patterns that surpass raw elapsed time (`elapsed_min`, mean |SHAP| 0.0729). First, **cumulative thumbstick locomotion dose (`cum_stick_dose`, 0.1317)**, **virtual-to-real motion ratio (`cam_head_ratio`)**, and **cumulative translational mismatch (`cum_mm_trans_dose`)** monotonically push predicted risk upward—reflecting sustained translational vection (e.g., `City_Parkour` averages `cam_head_ratio = 70.9` with 65.3% risk vs. `15.9` in `Horizon_Boxing`). Second, **unsigned cumulative rotational mismatch (`cum_mm_rot_mean`, 0.1380)** ranks #1 overall with an *inverse* association: lower-risk titles (`Horizon_Boxing` 0.251, `Kawaii_Daycare` 0.247) show larger unsigned rotational differences than intense locomotion titles (`Creature_Feature` 0.170, `City_Parkour` 0.184). Because naive sensory-conflict theory would expect the opposite sign, this feature likely acts as a **game-style proxy** (hypothesized to separate physically active or discrete-turn play from sustained smooth locomotion). Likewise, raw physical head velocity confounds physical activity with artificial motion, explaining why dropping raw `Head` while retaining `Mismatch` raised XGBoost PR-AUC from `0.501` to `0.527` and reduced cross-fold standard deviation by roughly 36–43% (`±0.087` → `±0.050` F1; `±0.083` → `±0.053` PR-AUC).
 
 ![XGBoost Out-of-Fold SHAP Feature Importance](figures/fig_shap_summary.png)
 
@@ -185,7 +189,7 @@ Out-of-fold TreeSHAP on `XGBoost (-Head)` reveals two complementary mechanisms t
 
 ### Exp 6 & 7: Inspector Case Study & Operating-Point Trade-Off
 
-In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)` escalates steadily alongside the player's self-reported `MS_rating` (`1 → 2 → 3 → 4`, peaking at minute 11 where predicted risk reaches its session high of ~0.66). Sweeping the probability threshold (Exp 7) lets developers balance missed risky segments against false alarms—choosing lower thresholds for high-recall QA screening or higher thresholds (`~0.55+`) for low-false-alarm comfort auditing.
+In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)` escalates steadily alongside the player's self-reported `MS_rating` (`1 → 2 → 3 → 4`, peaking at minute 11 where predicted risk reaches its session high of 0.67). Sweeping the probability threshold (Exp 7) lets developers balance missed risky segments against false alarms—choosing lower thresholds for high-recall QA screening or higher thresholds (`~0.55+`) for low-false-alarm comfort auditing.
 
 ![Session Risk Timeline Case Study](figures/fig_case_study_timeline.png)
 
@@ -193,9 +197,9 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)
 
 ### Direct Answers to Research Questions
 
-- **RQ1 (ML vs. DL):** Tabular ML on causal features and raw-sequence DL show complementary strengths. **XGBoost (-Head +Screen)** leads binary risk detection and ranking (**0.543 ± 0.037 F1**, **0.537 PR-AUC**), outperforming Logistic Regression (`0.509` PR-AUC), Random Forest (`0.514`), and the `Elapsed-time` baseline (`0.501`) while providing exact TreeSHAP explanations. Meanwhile, **1D-CNN** on raw 7 Hz sensor sequences achieves the **lowest rating regression error (0.689 CV / 0.711 unseen-game MAE)** and beats `Elapsed-time` on PR-AUC (`0.521` / `0.527`), though scoring each 1-minute window independently limits its binary F1 (`0.487` CV / `0.406` RQ3) compared to XGBoost's cumulative session features.
-- **RQ2 (Visual–Vestibular Mismatch):** Yes—removing `Camera` (`-0.015`) or `Mismatch` (`-0.006`) degrades PR-AUC, and mismatch features (`cum_mm_rot_mean`, `cam_head_ratio`, `cum_mm_trans_dose`) dominate TreeSHAP—with translational vection driving risk upward while unsigned rotational mismatch separates active/snap-turn games from smooth locomotion. Crucially, mismatch must replace raw physical head velocity rather than sit alongside unregularized head speed.
-- **RQ3 (Unseen Games):** Partially yes—on 10 strictly unseen games, **XGBoost (-Head)** beats `Elapsed-time` in **F1 (0.525 vs. 0.516)**, **Recall (0.609 vs. 0.559)**, and **PR-AUC (0.538 vs. 0.519)**, while **1D-CNN** achieves the lowest unseen-game **MAE (0.711 vs. 0.755)**. However, absolute cross-game risk calibration remains challenging because unlogged game-design factors (comfort vignettes, frame rate, standing vs. seated play) shift baseline sickness across titles.
+- **RQ1 (ML vs. DL):** Among the four models compared, tabular ML on causal features and raw-sequence DL show complementary strengths, with differences falling within cross-fold spread. **XGBoost (-Head +Screen)** leads binary risk detection and ranking (**0.543 ± 0.037 F1**, **0.537 PR-AUC**), ahead of Logistic Regression (`0.509` PR-AUC), Random Forest (`0.514`), and the `Elapsed-time` baseline (`0.501`) while providing exact TreeSHAP explanations. Meanwhile, **1D-CNN** on raw 7 Hz sensor sequences achieves the **highest raw accuracy (60.2%)** and **lowest rating regression error (0.689 CV / 0.711 unseen-game MAE)** and beats `Elapsed-time` on PR-AUC (`0.521` / `0.527`), though scoring each 1-minute window independently limits its binary F1 (`0.487` CV / `0.406` RQ3) compared to XGBoost's cumulative session features.
+- **RQ2 (Visual–Vestibular Mismatch):** Mixed, and within cross-fold noise on the full 39-feature ablation: dropping `Mismatch` alone lowers PR-AUC by `-0.006` (far smaller than the `±0.08` fold spread) while raising F1 (`0.518` vs. `0.505`) and ROC-AUC (`0.607` vs. `0.602`), and dropping `Camera` lowers PR-AUC by `-0.015`. Mismatch becomes most helpful only when replacing raw physical head velocity (`-Head`, `+0.026` PR-AUC and ~36–43% lower cross-fold SD). In TreeSHAP, mismatch features (`cum_mm_rot_mean`, `cam_head_ratio`, `cum_mm_trans_dose`) rank among the top contributors alongside cumulative thumbstick dose (`cum_stick_dose`), with translational vection pushing risk up while unsigned rotational mismatch likely acts as a game-style proxy.
+- **RQ3 (Unseen Games):** Partially yes—among the three models evaluated on 10 strictly unseen games, **XGBoost (-Head)** edges out `Elapsed-time` in **F1 (0.525 vs. 0.516)**, **Recall (0.609 vs. 0.559)**, and **PR-AUC (0.538 vs. 0.519)** (within across-game variance), while **1D-CNN** achieves the lowest unseen-game **MAE (0.711 vs. 0.755)**. However, absolute cross-game risk calibration remains challenging because unlogged game-design factors (comfort vignettes, frame rate, standing vs. seated play) shift baseline sickness across titles.
 
 ---
 
@@ -211,7 +215,7 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)
 
 ## VI. Conclusion
 
-**VR Sickness Inspector** demonstrates that minute-level cybersickness risk can be predicted and explained strictly from public VR.net gameplay logs without external pretraining. **XGBoost (-Head +Screen)** achieves the best binary risk detection and stability (**0.543 ± 0.037 F1**, **0.537 PR-AUC**) alongside actionable per-minute TreeSHAP developer fixes, while our raw-sequence **1D-CNN** achieves the lowest continuous rating error (**0.689 CV / 0.711 unseen-game MAE**).
+**VR Sickness Inspector** demonstrates that minute-level cybersickness risk can be predicted and explained strictly from public VR.net gameplay logs without external pretraining. Among the four models compared, **XGBoost (-Head +Screen)** achieves the best binary risk detection and stability (**0.543 ± 0.037 F1**, **0.537 PR-AUC**) alongside actionable per-minute TreeSHAP developer fixes, while our raw-sequence **1D-CNN** achieves the highest raw accuracy (**60.2%**) and lowest continuous rating error (**0.689 CV / 0.711 unseen-game MAE**).
 
 **Limitations.**
 - Individual player sensitivity varies widely, placing a natural ceiling on participant-independent single-minute prediction (illustrated by Demo 3 in `05_inspector_demo.ipynb`).
@@ -236,22 +240,27 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)
 
 ## Repository Structure & Reproducibility
 
-    cybersickness-predictor/
-    ├── requirements.txt                   # Core Python dependencies
-    ├── figures/                           # All 6 evaluation & SHAP plots
-    ├── notebooks/
-    │   └── 05_inspector_demo.ipynb        # Interactive VR Sickness Inspector demo
-    ├── results/
-    │   └── metrics_all.csv                # Complete fold & unseen-game metrics
-    └── src/
-        ├── make_splits.py                 # 5-fold StratifiedGroupKFold + RQ3 pool audit
-        ├── 03_ml_models_and_cv.py         # Tabular ML v1 baseline & initial SHAP
-        ├── 03b_ml_tuned.py                # Causal cumulative + vection ML & ablations
-        ├── 04b_1d_cnn.py                  # Sensor 1D-CNN (5-fold CV + RQ3 hold-out)
-        ├── 05_make_figures_and_demo.py    # Initial paper figures & demo notebook
-        ├── 05c_polish_figures_and_diag.py # Per-game SHAP diagnostics & figure polish
-        ├── 05d_simplify_4models.py        # Final 4-model figures & Inspector demo
-        └── 05e_compute_cv_accuracy.py     # Reproduces 5-fold CV accuracy table
+```text
+cybersickness-predictor/
+├── requirements.txt                   # Core Python dependencies
+├── figures/                           # All 6 evaluation & SHAP plots
+├── notebooks/
+│   └── 05_inspector_demo.ipynb        # Interactive VR Sickness Inspector demo
+├── results/
+│   ├── metrics_all.csv                # Core 4-model fold & unseen-game metrics
+│   └── extra_models.csv               # Archived exploratory deep-model metrics
+└── src/
+    ├── make_splits.py                 # 5-fold StratifiedGroupKFold + RQ3 pool audit
+    ├── 03_ml_models_and_cv.py         # Tabular ML v1 baseline & initial SHAP
+    ├── 03b_ml_tuned.py                # Causal cumulative + vection ML & ablations
+    ├── 04_gru_and_holdout.py          # XGBoost (-Head) SHAP, RQ3 & exploratory GRU
+    ├── 04b_1d_cnn.py                  # Sensor 1D-CNN (5-fold CV + RQ3 hold-out)
+    ├── 04c_screen_cnn_and_fusion.py   # XGBoost (-Head +Screen) & exploratory CNN/fusion
+    ├── 05_make_figures_and_demo.py    # Initial paper figures & demo notebook
+    ├── 05c_polish_figures_and_diag.py # Per-game SHAP diagnostics & figure polish
+    ├── 05d_simplify_4models.py        # Final 4-model figures & Inspector demo
+    └── 05e_compute_cv_accuracy.py     # Reproduces 5-fold CV accuracy table
+```
 
 > **Data Note:** Raw VR.net gameplay logs and video frames are not uploaded due to GitHub file-size limits; place the public VR.net dataset locally under `local_data/` (excluded via `.gitignore`) to re-run feature extraction.
 
