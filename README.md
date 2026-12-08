@@ -245,6 +245,8 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)
 cybersickness-predictor/
 ├── requirements.txt                   # Core Python dependencies
 ├── figures/                           # All 6 evaluation & SHAP plots
+├── final_blog/
+│   └── vr_sickness_inspector_ieee.pdf # Final 6-page IEEE double-column report
 ├── notebooks/
 │   └── 05_inspector_demo.ipynb        # Interactive VR Sickness Inspector demo
 ├── results/
@@ -274,3 +276,4 @@ cybersickness-predictor/
 - **2026-12-03**: Extracted 10-game sensor & OpenCV screen features (91 sessions, 1,115 segments); locked leak-free 5-fold participant splits and pool-safe RQ3 game splits.
 - **2026-12-04**: Completed Logistic Regression, Random Forest, XGBoost (Full/`-Head`/`-Head +Screen`), and 1D-CNN experiments, TreeSHAP analysis, and `05_inspector_demo.ipynb`.
 - **2026-12-07**: Finalized focused 4-model comparison, figures, and GitHub blog documentation.
+- **2026-12-09**: Uploaded 6:13 YouTube walkthrough video and added final 6-page IEEE double-column PDF (`final_blog/vr_sickness_inspector_ieee.pdf`).
