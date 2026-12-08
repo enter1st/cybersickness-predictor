@@ -17,7 +17,6 @@
 - [VI. Conclusion](#vi-conclusion)
 - [References](#references)
 - [Repository Structure & Reproducibility](#repository-structure--reproducibility)
-- [Progress Log](#progress-log)
 
 ---
 
