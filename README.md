@@ -2,8 +2,7 @@
 
 **Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
 
-> **Demo & Blog Walkthrough Video:** [Watch on YouTube (6:13)](https://youtu.be/cX0ttlPPROg)
-> **Final IEEE Blog PDF:** [final_blog/vr_sickness_inspector_ieee.pdf](final_blog/vr_sickness_inspector_ieee.pdf)
+> **Demo & Blog Walkthrough Video:** [Watch on YouTube (6:13)](https://youtu.be/cX0ttlPPROg)<br>
 > **Final IEEE Blog PDF:** [final_blog/vr_sickness_inspector_ieee.pdf](final_blog/vr_sickness_inspector_ieee.pdf)
 
 ## Table of Contents
