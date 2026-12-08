@@ -247,10 +247,15 @@ cybersickness-predictor/
 ├── final_blog/
 │   └── vr_sickness_inspector_ieee.pdf # Final 6-page IEEE double-column report
 ├── notebooks/
+│   ├── 01_download_and_select.ipynb   # Curates 10 VR.net games (91 sessions)
+│   ├── 02_build_segments_features.ipynb # Builds 1-min segments & sensor arrays
+│   ├── 02b_extract_screen_features.ipynb # Extracts OpenCV frame/flow features
 │   └── 05_inspector_demo.ipynb        # Interactive VR Sickness Inspector demo
 ├── results/
 │   ├── metrics_all.csv                # Core 4-model fold & unseen-game metrics
-│   └── extra_models.csv               # Archived exploratory deep-model metrics
+│   ├── extra_models.csv               # Archived exploratory deep-model metrics
+│   ├── oof_all.parquet                # Out-of-fold predictions for demo
+│   └── oof_shap_nohead.parquet        # Out-of-fold TreeSHAP values for demo
 └── src/
     ├── make_splits.py                 # 5-fold StratifiedGroupKFold + RQ3 pool audit
     ├── 03_ml_models_and_cv.py         # Tabular ML v1 baseline & initial SHAP
