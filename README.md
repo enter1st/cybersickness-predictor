@@ -1,8 +1,8 @@
-# VR Sickness Inspector: Detecting Cybersickness-Risk Segments in VR Gameplay with Machine Learning and Deep Learning
+﻿# VR Sickness Inspector: Detecting Cybersickness-Risk Segments in VR Gameplay with Machine Learning and Deep Learning
 
 **Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
 
-> **Demo & Blog Walkthrough Video (<10 min):** *[Add YouTube link here after recording]*
+> **Demo & Blog Walkthrough Video (<10 min):** [Watch on YouTube (6:13)](https://youtu.be/cX0ttlPPROg)
 
 ## Table of Contents
 
