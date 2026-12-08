@@ -265,14 +265,3 @@ cybersickness-predictor/
 ```
 
 > **Data Note:** Raw VR.net gameplay logs and video frames are not uploaded due to GitHub file-size limits; place the public VR.net dataset locally under `local_data/` (excluded via `.gitignore`) to re-run feature extraction.
-
----
-
-## Progress Log
-
-- **2026-11-04**: Group registered (G10), blog created, research idea proposed.
-- **2026-11-26**: Pivoted to **VR Sickness Inspector** on VR.net; verified dataset schema and drafted initial sections.
-- **2026-12-03**: Extracted 10-game sensor & OpenCV screen features (91 sessions, 1,115 segments); locked leak-free 5-fold participant splits and pool-safe RQ3 game splits.
-- **2026-12-04**: Completed Logistic Regression, Random Forest, XGBoost (Full/`-Head`/`-Head +Screen`), and 1D-CNN experiments, TreeSHAP analysis, and `05_inspector_demo.ipynb`.
-- **2026-12-07**: Finalized focused 4-model comparison, figures, and GitHub blog documentation.
-- **2026-12-09**: Uploaded 6:13 YouTube walkthrough video and added final 6-page IEEE double-column PDF (`final_blog/vr_sickness_inspector_ieee.pdf`).
