@@ -4,6 +4,7 @@
 
 > **Demo & Blog Walkthrough Video:** [Watch on YouTube (6:13)](https://youtu.be/cX0ttlPPROg)
 > **Final IEEE Blog PDF:** [final_blog/vr_sickness_inspector_ieee.pdf](final_blog/vr_sickness_inspector_ieee.pdf)
+> **Final IEEE Blog PDF:** [final_blog/vr_sickness_inspector_ieee.pdf](final_blog/vr_sickness_inspector_ieee.pdf)
 
 ## Table of Contents
 
