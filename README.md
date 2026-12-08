@@ -2,7 +2,7 @@
 
 **Hanyang University · Fall 2026 · ITE351 AI & Applications · Group 10**
 
-> **Demo & Blog Walkthrough Video (<10 min):** [Watch on YouTube (6:13)](https://youtu.be/cX0ttlPPROg)
+> **Demo & Blog Walkthrough Video:** [Watch on YouTube (6:13)](https://youtu.be/cX0ttlPPROg)
 
 ## Table of Contents
 
