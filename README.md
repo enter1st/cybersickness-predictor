@@ -242,31 +242,33 @@ In our case study (`126_2_Kawaii_Daycare`), predicted risk from `XGBoost (-Head)
 
 ```text
 cybersickness-predictor/
-├── requirements.txt                   # Core Python dependencies
-├── figures/                           # All 6 evaluation & SHAP plots
+├── requirements.txt                       # Core Python dependencies
+├── figures/                               # All 6 evaluation & SHAP plots
 ├── final_blog/
-│   └── vr_sickness_inspector_ieee.pdf # Final 6-page IEEE double-column report
+│   └── vr_sickness_inspector_ieee.pdf     # Final 6-page IEEE double-column report
 ├── notebooks/
-│   ├── 01_download_and_select.ipynb   # Curates 10 VR.net games (91 sessions)
-│   ├── 02_build_segments_features.ipynb # Builds 1-min segments & sensor arrays
-│   ├── 02b_extract_screen_features.ipynb # Extracts OpenCV frame/flow features
-│   └── 05_inspector_demo.ipynb        # Interactive VR Sickness Inspector demo
+│   ├── 01_download_and_select.ipynb       # Curates 10 VR.net games (91 sessions)
+│   ├── 02_build_segments_features.ipynb   # Builds 1-min segments & sensor arrays
+│   ├── 02b_extract_screen_features.ipynb  # Extracts OpenCV frame/flow features
+│   └── 05_inspector_demo.ipynb            # Interactive VR Sickness Inspector demo
 ├── results/
-│   ├── metrics_all.csv                # Core 4-model fold & unseen-game metrics
-│   ├── extra_models.csv               # Archived exploratory deep-model metrics
-│   ├── oof_all.parquet                # Out-of-fold predictions for demo
-│   └── oof_shap_nohead.parquet        # Out-of-fold TreeSHAP values for demo
+│   ├── metrics_all.csv                    # Core 4-model fold & unseen-game metrics
+│   ├── extra_models.csv                   # Archived exploratory deep-model metrics
+│   ├── oof_all.parquet                    # Out-of-fold predictions for demo
+│   └── oof_shap_nohead.parquet            # Out-of-fold TreeSHAP values for demo
+├── slides/
+│   └── vr_sickness_inspector_slides.pptx  # Final 13-slide ITE351 presentation deck
 └── src/
-    ├── make_splits.py                 # 5-fold StratifiedGroupKFold + RQ3 pool audit
-    ├── 03_ml_models_and_cv.py         # Tabular ML v1 baseline & initial SHAP
-    ├── 03b_ml_tuned.py                # Causal cumulative + vection ML & ablations
-    ├── 04_gru_and_holdout.py          # XGBoost (-Head) SHAP, RQ3 & exploratory GRU
-    ├── 04b_1d_cnn.py                  # Sensor 1D-CNN (5-fold CV + RQ3 hold-out)
-    ├── 04c_screen_cnn_and_fusion.py   # XGBoost (-Head +Screen) & exploratory CNN/fusion
-    ├── 05_make_figures_and_demo.py    # Initial paper figures & demo notebook
-    ├── 05c_polish_figures_and_diag.py # Per-game SHAP diagnostics & figure polish
-    ├── 05d_simplify_4models.py        # Final 4-model figures & Inspector demo
-    └── 05e_compute_cv_accuracy.py     # Reproduces 5-fold CV accuracy table
+    ├── make_splits.py                     # 5-fold StratifiedGroupKFold + RQ3 pool audit
+    ├── 03_ml_models_and_cv.py             # Tabular ML v1 baseline & initial SHAP
+    ├── 03b_ml_tuned.py                    # Causal cumulative + vection ML & ablations
+    ├── 04_gru_and_holdout.py              # XGBoost (-Head) SHAP, RQ3 & exploratory GRU
+    ├── 04b_1d_cnn.py                      # Sensor 1D-CNN (5-fold CV + RQ3 hold-out)
+    ├── 04c_screen_cnn_and_fusion.py       # XGBoost (-Head +Screen) & exploratory CNN/fusion
+    ├── 05_make_figures_and_demo.py        # Initial paper figures & demo notebook
+    ├── 05c_polish_figures_and_diag.py     # Per-game SHAP diagnostics & figure polish
+    ├── 05d_simplify_4models.py            # Final 4-model figures & Inspector demo
+    └── 05e_compute_cv_accuracy.py         # Reproduces 5-fold CV accuracy table
 ```
 
 > **Data Note:** Raw VR.net gameplay logs and video frames are not uploaded due to GitHub file-size limits; place the public VR.net dataset locally under `local_data/` (excluded via `.gitignore`) to re-run feature extraction.
